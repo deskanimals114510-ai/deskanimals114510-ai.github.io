@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>休みの日タイプ診断</title>
+<style>
+body { max-width: 560px; margin: 0 auto; padding: 32px 20px; font-family: sans-serif; line-height: 1.8; color: #333; background: #f9f6f0; }
+h1, h2 { line-height: 1.5; outline: none; }
+button { display: block; width: 100%; margin: 12px 0; padding: 16px; font-size: 16px; color: #333; background: #fff; border: 2px solid #5b8cc7; border-radius: 12px; cursor: pointer; }
+button:hover, button:focus-visible { background: #e3edf8; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: 8px; border: 1px solid #ccc; text-align: left; vertical-align: top; }
+th { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main id="app">この文が消えない時は、コードの記号がどこか欠けています。</main>
+<script>
+// ===== ここから書き換える =====
+const TITLE = "休みの日タイプ診断";
+
+// 2つの軸。左右で反対になる言葉を入れる
+const AXES = [["そと", "うち"], ["きめる", "きぶん"]];
+
+// 質問。[答えの文, その答えが入る側] を並べる
+const QUESTIONS = [
+  { q: "休みの朝、最初に考えるのは?", a: [["どこへ出かけるか", "そと"], ["家で何をするか", "うち"]] },
+  { q: "見たい映画があります", a: [["映画館へ行く", "そと"], ["配信を待って家で見る", "うち"]] },
+  { q: "友達と会うなら?", a: [["行ったことのない店", "そと"], ["どちらかの家", "うち"]] },
+  { q: "明日は休みです", a: [["やることを書き出す", "きめる"], ["起きてから考える", "きぶん"]] },
+  { q: "お昼ごはんは?", a: [["前の日に決めてある", "きめる"], ["おなかがすいたら決める", "きぶん"]] },
+  { q: "急に予定が空きました", a: [["別の予定を入れる", "きめる"], ["空いたままにする", "きぶん"]] },
+];
+
+// 結果。「1つ目の軸×2つ目の軸」の形で4つ書く
+const TYPES = {
+  "そと×きめる": { name: "早起きの探検家", text: "行き先を決めてから出かけるタイプです。" },
+  "そと×きぶん": { name: "風まかせの散歩人", text: "とりあえず外に出て、行き先は歩きながら決めるタイプです。" },
+  "うち×きめる": { name: "段取りのいい家主", text: "家でやることを決めて、順番に片づけるタイプです。" },
+  "うち×きぶん": { name: "ごろごろの達人", text: "家で、その時の気分にまかせて過ごすタイプです。" }
+};
+// ===== ここまで書き換える =====
+
+document.title = TITLE;
+const app = document.getElementById("app");
+function add(tag, text, parent = app) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+function button(text, onClick) {
+  const b = add("button", text);
+  b.type = "button";
+  b.onclick = onClick;
+}
+function heading(tag, text) {
+  const h = add(tag, text);
+  h.tabIndex = -1;
+  h.focus();
+}
+// 選んだ側の数を軸ごとに比べて、多いほうに決める(同点は左側)
+function judge(sides) {
+  const count = s => sides.filter(x => x === s).length;
+  return AXES.map(([l, r]) => count(l) >= count(r) ? l : r).join("×");
+}
+function start() {
+  app.replaceChildren();
+  add("h1", TITLE);
+  add("p", "全部で" + QUESTIONS.length + "問です。");
+  button("はじめる", () => ask(0, []));
+}
+function ask(i, sides) {
+  if (i === QUESTIONS.length) return result(judge(sides));
+  app.replaceChildren();
+  add("p", (i + 1) + " / " + QUESTIONS.length);
+  heading("h2", QUESTIONS[i].q);
+  for (const [text, side] of QUESTIONS[i].a) button(text, () => ask(i + 1, [...sides, side]));
+}
+function result(key) {
+  const t = TYPES[key];
+  app.replaceChildren();
+  add("p", "あなたは");
+  heading("h2", t.name);
+  add("p", t.text);
+  button("結果をシェアする", () => share(t.name));
+  button("もう一度", start);
+}
+function share(name) {
+  const text = TITLE + "の結果は「" + name + "」でした";
+  const url = location.protocol === "file:" ? "" : location.origin + location.pathname;
+  window.open("https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(url), "_blank", "noopener");
+}
+// アドレスの最後に ?check=1 を付けると出る、公開前の確認の表
+function check() {
+  app.replaceChildren();
+  add("h1", "公開前の確認");
+  const sides = AXES.flat();
+  const keys = AXES[0].flatMap(l => AXES[1].map(r => l + "×" + r));
+  const errors = keys.filter(k => !TYPES[k]).map(k => "結果に「" + k + "」がありません");
+  for (const q of QUESTIONS) for (const [text, side] of q.a)
+    if (!sides.includes(side)) errors.push("「" + text + "」の「" + side + "」は、軸の言葉にありません");
+  if (errors.length) return errors.forEach(e => add("p", e));
+  const total = QUESTIONS.reduce((n, q) => n * q.a.length, 1);
+  if (total > 1000000) return add("p", "答え方が多すぎて、この表では数えられません。");
+  const hit = Object.fromEntries(keys.map(k => [k, 0]));
+  for (let n = 0; n < total; n++) {
+    let rest = n;
+    const picked = QUESTIONS.map(q => {
+      const side = q.a[rest % q.a.length][1];
+      rest = Math.floor(rest / q.a.length);
+      return side;
+    });
+    hit[judge(picked)]++;
+  }
+  add("p", "答え方は全部で" + total + "通りです。");
+  const table = add("table", "");
+  const head = add("tr", "", table);
+  ["タイプ", "出る割合", "このタイプに向かう答え"].forEach(h => add("th", h, head));
+  for (const k of keys) {
+    const tr = add("tr", "", table);
+    add("td", TYPES[k].name + "(" + k + ")", tr);
+    add("td", (hit[k] / total * 100).toFixed(1) + "%", tr);
+    const toward = QUESTIONS.flatMap(q => q.a).filter(([, s]) => k.split("×").includes(s));
+    add("td", toward.map(([t]) => t).join(" / "), tr);
+  }
+}
+if (new URLSearchParams(location.search).has("check")) check();
+else start();
+</script>
+</body>
+</html>
