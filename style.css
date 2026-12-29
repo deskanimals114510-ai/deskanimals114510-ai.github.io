@@ -286,6 +286,7 @@ a { color: inherit; }
 }
 .q-grid { grid-template-columns: repeat(3, 1fr); }
 .q-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.q-grid-2 { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 820px) {
   .q-grid, .q-grid-4 { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   #sec-hot + .q-grid > li:first-child { grid-column: 1 / -1; }
@@ -350,6 +351,8 @@ a { color: inherit; }
   font-weight: 700;
 }
 .pill-hot { background: var(--gold); color: #3a2a00; }
+.pr-tag { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 4px; font: 700 0.7rem/1.6 "Noto Sans JP", sans-serif; vertical-align: 0.12em; }
+.emoji-note { margin: 12px 0 0; font-size: 0.82rem; color: var(--ink-soft); }
 
 .more-link {
   margin: 16px 0 0;

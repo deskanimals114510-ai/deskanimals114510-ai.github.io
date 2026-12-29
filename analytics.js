@@ -13,4 +13,8 @@
   window.gtag = function () { dataLayer.push(arguments); };
   window.gtag('js', new Date());
   window.gtag('config', GA_MEASUREMENT_ID);
+  // LINE絵文字のカードのクリック(2026-12-30)
+  document.querySelectorAll('a[data-emoji]').forEach(function (a) {
+    a.addEventListener('click', function () { window.gtag('event', 'emoji_store_click', { placement: 'portal_' + a.dataset.emoji, transport_type: 'beacon' }); });
+  });
 })();
