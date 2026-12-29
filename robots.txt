@@ -10,3 +10,7 @@ Sitemap: https://deskanimals114510-ai.github.io/lovechar64/sitemap.xml
 Sitemap: https://deskanimals114510-ai.github.io/koyoi-hondana/sitemap.xml
 Sitemap: https://deskanimals114510-ai.github.io/oshi-nizukuri/sitemap.xml
 Sitemap: https://deskanimals114510-ai.github.io/mototore-dentaku/sitemap.xml
+Sitemap: https://deskanimals114510-ai.github.io/nyuin-jitaku/sitemap.xml
+Sitemap: https://deskanimals114510-ai.github.io/osoushiki-jitaku/sitemap.xml
+Sitemap: https://deskanimals114510-ai.github.io/shussan-nidukuri/sitemap.xml
+Sitemap: https://deskanimals114510-ai.github.io/kitsuke-junbi/sitemap.xml

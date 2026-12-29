@@ -133,7 +133,7 @@ a { color: inherit; }
 }
 .topnav a:focus-visible { outline-offset: -3px; }
 .topnav a:hover { background: var(--accent-tint); color: var(--accent-deep); }
-@media (max-width: 560px) {
+@media (max-width: 680px) {
   .topnav a:not(:first-child) { display: none; }
 }
 
